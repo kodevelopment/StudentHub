@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudentHub • Il Portale degli Studenti</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; line-height: 1.6; }
+        a { text-decoration: none; color: inherit; }
+        
+        /* Banner & Navbar */
+        .bg-gradient-to-r { background: linear-gradient(90deg, #4f46e5, #7c3aed, #c026d3); color: white; padding: 10px 16px; font-size: 13px; }
+        header { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid #e2e8f0; }
+        header > div, section, footer { max-width: 1150px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+        header > div { height: 68px; display: flex; align-items: center; justify-content: space-between; }
+        nav { display: flex; gap: 24px; font-weight: 600; font-size: 14px; color: #475569; }
+        nav a:hover { color: #4f46e5; }
+
+        /* Hero */
+        section:first-of-type { background: white; border-bottom: 1px solid #e2e8f0; max-width: 100%; }
+        section:first-of-type > div { max-width: 1150px; margin: 0 auto; padding: 60px 20px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; }
+        h1 { font-size: 46px; font-weight: 800; line-height: 1.12; margin: 16px 0; letter-spacing: -0.02em; }
+        h1 span { color: #4f46e5; }
+        .bg-indigo-600 { background: #4f46e5; color: white; padding: 12px 22px; border-radius: 12px; font-weight: 700; display: inline-block; border: none; cursor: pointer; }
+        .bg-slate-100 { background: #f1f5f9; color: #1e293b; padding: 12px 22px; border-radius: 12px; font-weight: 700; display: inline-block; margin-left: 8px; }
+        .bg-slate-900 { background: #0f172a; color: white; padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 13px; border: none; cursor: pointer; }
+
+        /* Card Destra Hero */
+        .from-slate-900 { background: linear-gradient(135deg, #0f172a, #1e1b4b); color: white; border-radius: 24px; padding: 32px; box-shadow: 0 20px 35px rgba(15,23,42,0.18); }
+        .grid-cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; text-align: center; }
+        .bg-white\/10 { background: rgba(255,255,255,0.1); padding: 12px; border-radius: 14px; }
+        .from-slate-900 button { width: 100%; background: white; color: #0f172a; font-weight: 800; padding: 14px; border-radius: 12px; border: none; cursor: pointer; }
+
+        /* Giornalino & Card */
+        #giornalino { padding-top: 60px; padding-bottom: 60px; }
+        #filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 32px; }
+        .filter-btn { padding: 8px 16px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; border: 1px solid #cbd5e1; background: white; color: #334155; }
+        .filter-btn.bg-indigo-600 { background: #4f46e5; color: white; border-color: #4f46e5; }
+        #cards-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+        .card { background: white; border: 1px solid #e2e8f0; border-radius: 22px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 4px 12px rgba(0,0,0,0.03); transition: transform 0.2s; }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.08); }
+        .card h3 { font-size: 19px; margin: 12px 0 8px; }
+        .card p { font-size: 14px; color: #475569; margin-bottom: 20px; }
+        .card button { background: none; border: none; color: #4f46e5; font-weight: 700; cursor: pointer; }
+
+        /* Podcast & Partecipa */
+        #podcast { background: #0f172a; color: white; max-width: 100%; padding: 60px 20px; }
+        #podcast > div { max-width: 1150px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1.2fr; gap: 32px; align-items: center; }
+        .bg-slate-800\/80 { background: #1e293b; border: 1px solid #334155; border-radius: 22px; padding: 28px; }
+        audio { width: 100%; margin: 16px 0; }
+        #partecipa > div { background: linear-gradient(135deg, #4f46e5, #6d28d9); color: white; border-radius: 26px; padding: 48px 24px; text-align: center; margin: 60px 0; }
+        footer { text-align: center; padding: 32px 20px; color: #64748b; font-size: 13px; border-top: 1px solid #e2e8f0; }
+
+        /* Modal Popup */
+        .hidden { display: none !important; }
+        #article-modal { position: fixed; inset: 0; background: rgba(15,23,42,0.65); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+        #article-modal > div { background: white; border-radius: 24px; max-width: 520px; width: 100%; padding: 28px; }
+        @media (max-width: 800px) { section:first-of-type > div, #podcast > div { grid-template-columns: 1fr; } h1 { font-size: 34px; } }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900 antialiased selection:bg-indigo-600 selection:text-white">
+
+    <!-- Top Banner Avvisi -->
+    <div class="bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white text-xs sm:text-sm py-2.5 px-4 font-medium">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2 truncate">
+                <span class="bg-white/20 px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider">Avviso</span>
+                <span class="truncate">Possibile sciopero dei mezzi venerdì — Controlla la circolare in segreteria.</span>
+            </div>
+            <span class="hidden md:inline text-white/80 text-xs">A.S. 2026/2027 • Gestito dagli Studenti</span>
+        </div>
+    </div>
+
+    <!-- Navbar Moderna -->
+    <header class="sticky top-0 z-40 glass border-b border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow-md shadow-indigo-200">
+                    S
+                </div>
+                <span class="font-extrabold text-xl tracking-tight text-slate-900">Student<span class="text-indigo-600">Hub</span></span>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-600">
+                <a href="#giornalino" class="hover:text-indigo-600 transition">Il Giornalino</a>
+                <a href="#podcast" class="hover:text-indigo-600 transition">Podcast</a>
+                <a href="#partecipa" class="hover:text-indigo-600 transition">Unisciti a noi</a>
+            </nav>
+
+            <a href="#giornalino" class="bg-slate-900 hover:bg-indigo-600 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition shadow-sm">
+                Leggi Numero 01
+            </a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden bg-white border-b border-slate-200/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-7 space-y-6">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-bold">
+                    <span>🚀 Piattaforma Autonoma • Scuole Medie</span>
+                </div>
+                <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.1]">
+                    La scuola vista con gli occhi di <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-violet-600">chi la vive.</span>
+                </h1>
+                <p class="text-slate-600 text-base sm:text-lg max-w-2xl leading-relaxed">
+                    Notizie dal mondo, articoli in inglese, francese e tedesco, podcast registrati a scuola e guide di ripasso fatte dai ragazzi di terza per aiutare i più piccoli.
+                </p>
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                    <a href="#giornalino" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3.5 rounded-2xl shadow-lg shadow-indigo-200 transition text-sm sm:text-base">
+                        Esplora gli articoli
+                    </a>
+                    <a href="#podcast" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-6 py-3.5 rounded-2xl transition text-sm sm:text-base flex items-center gap-2">
+                        <span>🎙️ Ascolta il Podcast</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Card Edizione Stampabile -->
+            <div class="lg:col-span-5">
+                <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white rounded-3xl p-7 sm:p-8 shadow-2xl">
+                    <div class="flex items-center justify-between mb-6">
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-300">Edizione Cartacea & Web</span>
+                        <span class="bg-emerald-500/20 text-emerald-300 text-xs font-bold px-2.5 py-1 rounded-full">Disponibile</span>
+                    </div>
+                    <h2 class="text-2xl font-bold mb-2">Giornalino N. 01 — Edizione Lancio</h2>
+                    <p class="text-slate-300 text-sm mb-6 leading-relaxed">
+                        Impaginato anche in bianco e nero per essere stampato a costo zero e distribuito in tutte le classi.
+                    </p>
+                    <div class="grid grid-cols-3 gap-3 mb-6 text-center">
+                        <div class="bg-white/10 rounded-2xl p-3">
+                            <div class="text-xl font-extrabold">3</div>
+                            <div class="text-[11px] text-slate-300">Lingue</div>
+                        </div>
+                        <div class="bg-white/10 rounded-2xl p-3">
+                            <div class="text-xl font-extrabold">100%</div>
+                            <div class="text-[11px] text-slate-300">Studenti</div>
+                        </div>
+                        <div class="bg-white/10 rounded-2xl p-3">
+                            <div class="text-xl font-extrabold">B/N</div>
+                            <div class="text-[11px] text-slate-300">Pronto stampa</div>
+                        </div>
+                    </div>
+                    <button onclick="alert('Qui si scaricherà il PDF del numero 01 pronto da stampare!')" class="w-full bg-white text-slate-900 hover:bg-indigo-50 font-bold py-3.5 rounded-xl transition text-sm">
+                        Scarica PDF Stampabile (A4)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Sezione Giornalino con Filtri -->
+    <section id="giornalino" class="max-w-7xl mx-auto px-4 sm:px-6 py-16">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div>
+                <span class="text-indigo-600 font-bold text-xs uppercase tracking-wider">Redazione Studenti</span>
+                <h2 class="text-3xl font-extrabold text-slate-900 mt-1">Articoli & Rubriche Multilingue</h2>
+            </div>
+
+            <!-- Bottoni Filtro -->
+            <div class="flex flex-wrap gap-2" id="filters">
+                <button data-filter="all" class="filter-btn bg-indigo-600 text-white px-4 py-2 rounded-xl text-xs font-bold transition">Tutti</button>
+                <button data-filter="ripasso" class="filter-btn bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 px-4 py-2 rounded-xl text-xs font-bold transition">📚 Zona Ripasso</button>
+                <button data-filter="en" class="filter-btn bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 px-4 py-2 rounded-xl text-xs font-bold transition">🇬🇧 English</button>
+                <button data-filter="fr" class="filter-btn bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 px-4 py-2 rounded-xl text-xs font-bold transition">🇫🇷 Français</button>
+                <button data-filter="de" class="filter-btn bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 px-4 py-2 rounded-xl text-xs font-bold transition">🇩🇪 Deutsch</button>
+            </div>
+        </div>
+
+        <!-- Griglia Card -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="cards-container">
+            
+            <!-- Card 1 -->
+            <article data-cat="ripasso" class="card group bg-white rounded-3xl border border-slate-200/80 p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="bg-blue-50 text-blue-700 text-xs font-bold px-3 py-1 rounded-full">📚 Zona Ripasso</span>
+                        <span class="text-xs text-slate-400">Per 1ª e 2ª</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 group-hover:text-indigo-600 transition mb-2">
+                        Come studiare Storia senza imparare tutto a memoria
+                    </h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                        Il metodo delle 4 domande chiave usato dai ragazzi di terza per preparare le interrogazioni in metà tempo.
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-500">Redazione 3ª</span>
+                    <button onclick="openModal('Come studiare Storia senza imparare tutto a memoria', '1. Leggi tutto il paragrafo una volta senza sottolineare.\n2. Chiediti: Chi? Dove? Quando? Perché?\n3. Scrivi solo 3 parole chiave a margine per ogni paragrafo.\n4. Ripeti ad alta voce guardando solo quelle 3 parole!')" class="text-indigo-600 font-bold text-xs hover:underline">Leggi tutto →</button>
+                </div>
+            </article>
+
+            <!-- Card 2 -->
+            <article data-cat="en" class="card group bg-white rounded-3xl border border-slate-200/80 p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="bg-rose-50 text-rose-700 text-xs font-bold px-3 py-1 rounded-full">🇬🇧 English</span>
+                        <span class="text-xs text-slate-400">Level B1</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 group-hover:text-indigo-600 transition mb-2">
+                        Why Japanese students clean their own classrooms
+                    </h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                        In Japan, O-soji teaches teamwork and respect for shared spaces. Could we bring small habits like this to our school?
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-500">English Team • 3ª</span>
+                    <button onclick="openModal('Why Japanese students clean their own classrooms', 'In Japanese schools, there are no janitors for classrooms. Every day after lunch, students spend 15 minutes cleaning together. This habit teaches respect, responsibility and care for the community.')" class="text-indigo-600 font-bold text-xs hover:underline">Read more →</button>
+                </div>
+            </article>
+
+            <!-- Card 3 -->
+            <article data-cat="fr" class="card group bg-white rounded-3xl border border-slate-200/80 p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="bg-sky-50 text-sky-700 text-xs font-bold px-3 py-1 rounded-full">🇫🇷 Français</span>
+                        <span class="text-xs text-slate-400">Niveau A2</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 group-hover:text-indigo-600 transition mb-2">
+                        Créer un journal au collège : notre nouvelle aventure
+                    </h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                        Écrire en français sur des sujets réels nous aide à mieux parler et à partager nos idées avec toute l'école.
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-500">Équipe Français • 3ª</span>
+                    <button onclick="openModal('Créer un journal au collège', 'Bienvenue dans la section française de notre journal ! Ici, nous publions des articles sur la culture, l actualité et la vie de notre collège pour pratiquer le français ensemble.')" class="text-indigo-600 font-bold text-xs hover:underline">Lire la suite →</button>
+                </div>
+            </article>
+
+            <!-- Card 4 -->
+            <article data-cat="de" class="card group bg-white rounded-3xl border border-slate-200/80 p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="bg-amber-50 text-amber-700 text-xs font-bold px-3 py-1 rounded-full">🇩🇪 Deutsch</span>
+                        <span class="text-xs text-slate-400">Niveau A2</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 group-hover:text-indigo-600 transition mb-2">
+                        Unsere Schule gemeinsam besser machen
+                    </h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                        Verantwortung übernehmen und zusammenarbeiten: Tipps für den Schulalltag von Schülern für Schüler.
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-500">Deutsch Team • 3ª</span>
+                    <button onclick="openModal('Unsere Schule gemeinsam besser machen', 'Willkommen auf unserer deutschen Seite! Wir glauben, dass Schüler mehr Verantwortung übernehmen können, um unsere Schule zu einem besseren Ort für alle zu machen.')" class="text-indigo-600 font-bold text-xs hover:underline">Weiterlesen →</button>
+                </div>
+            </article>
+
+            <!-- Card 5 -->
+            <article data-cat="ripasso" class="card group bg-white rounded-3xl border border-slate-200/80 p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="bg-emerald-50 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full">📐 Matematica</span>
+                        <span class="text-xs text-slate-400">Schema Rapido</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 group-hover:text-indigo-600 transition mb-2">
+                        Frazioni e Proporzioni senza panico
+                    </h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                        Tutti i passaggi spiegati in modo semplice per risolvere i problemi di geometria e aritmetica in verifica.
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-500">Tutor Studenti • 3ª</span>
+                    <button onclick="openModal('Frazioni e Proporzioni senza panico', 'Ricorda la regola d oro delle proporzioni (a : b = c : d): il prodotto dei medi è sempre uguale al prodotto degli estremi!')" class="text-indigo-600 font-bold text-xs hover:underline">Leggi tutto →</button>
+                </div>
+            </article>
+
+        </div>
+    </section>
+    <!-- Sezione Giornalino con Filtri -->
+    <section id="giornalino" class="max-w-7xl mx-auto px-4 sm:px-6 py-16">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div>
+                <span class="text-indigo-600 font-bold text-xs uppercase tracking-wider">Redazione Studenti</span>
+                <h2 class="text-3xl font-extrabold text-slate-900 mt-1">Articoli & Rubriche Multilingue</h2>
+            </div>
+
+            <!-- Bottoni Filtro -->
+            <div class="flex flex-wrap gap-2" id="filters">
+                <button data-filter="all" class="filter-btn bg-indigo-600 text-white px-4 py-2 rounded-xl text-xs font-bold transition">Tutti</button>
+                <button data-filter="ripasso" class="filter-btn bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 px-4 py-2 rounded-xl text-xs font-bold transition">📚 Zona Ripasso</button>
+                <button data-filter="en" class="filter-btn bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 px-4 py-2 rounded-xl text-xs font-bold transition">🇬🇧 English</button>
+                <button data-filter="fr" class="filter-btn bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 px-4 py-2 rounded-xl text-xs font-bold transition">🇫🇷 Français</button>
+                <button data-filter="de" class="filter-btn bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 px-4 py-2 rounded-xl text-xs font-bold transition">🇩🇪 Deutsch</button>
+            </div>
+        </div>
+
+        <!-- Griglia Card -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="cards-container">
+            
+            <!-- Card 1 -->
+            <article data-cat="ripasso" class="card group bg-white rounded-3xl border border-slate-200/80 p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="bg-blue-50 text-blue-700 text-xs font-bold px-3 py-1 rounded-full">📚 Zona Ripasso</span>
+                        <span class="text-xs text-slate-400">Per 1ª e 2ª</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 group-hover:text-indigo-600 transition mb-2">
+                        Come studiare Storia senza imparare tutto a memoria
+                    </h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                        Il metodo delle 4 domande chiave usato dai ragazzi di terza per preparare le interrogazioni in metà tempo.
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-500">Redazione 3ª</span>
+                    <button onclick="openModal('Come studiare Storia senza imparare tutto a memoria', '1. Leggi tutto il paragrafo una volta senza sottolineare.\n2. Chiediti: Chi? Dove? Quando? Perché?\n3. Scrivi solo 3 parole chiave a margine per ogni paragrafo.\n4. Ripeti ad alta voce guardando solo quelle 3 parole!')" class="text-indigo-600 font-bold text-xs hover:underline">Leggi tutto →</button>
+                </div>
+            </article>
+
+            <!-- Card 2 -->
+            <article data-cat="en" class="card group bg-white rounded-3xl border border-slate-200/80 p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="bg-rose-50 text-rose-700 text-xs font-bold px-3 py-1 rounded-full">🇬🇧 English</span>
+                        <span class="text-xs text-slate-400">Level B1</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 group-hover:text-indigo-600 transition mb-2">
+                        Why Japanese students clean their own classrooms
+                    </h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                        In Japan, O-soji teaches teamwork and respect for shared spaces. Could we bring small habits like this to our school?
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-500">English Team • 3ª</span>
+                    <button onclick="openModal('Why Japanese students clean their own classrooms', 'In Japanese schools, there are no janitors for classrooms. Every day after lunch, students spend 15 minutes cleaning together. This habit teaches respect, responsibility and care for the community.')" class="text-indigo-600 font-bold text-xs hover:underline">Read more →</button>
+                </div>
+            </article>
+
+            <!-- Card 3 -->
+            <article data-cat="fr" class="card group bg-white rounded-3xl border border-slate-200/80 p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="bg-sky-50 text-sky-700 text-xs font-bold px-3 py-1 rounded-full">🇫🇷 Français</span>
+                        <span class="text-xs text-slate-400">Niveau A2</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 group-hover:text-indigo-600 transition mb-2">
+                        Créer un journal au collège : notre nouvelle aventure
+                    </h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                        Écrire en français sur des sujets réels nous aide à mieux parler et à partager nos idées avec toute l'école.
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-500">Équipe Français • 3ª</span>
+                    <button onclick="openModal('Créer un journal au collège', 'Bienvenue dans la section française de notre journal ! Ici, nous publions des articles sur la culture, l actualité et la vie de notre collège pour pratiquer le français ensemble.')" class="text-indigo-600 font-bold text-xs hover:underline">Lire la suite →</button>
+                </div>
+            </article>
+
+            <!-- Card 4 -->
+            <article data-cat="de" class="card group bg-white rounded-3xl border border-slate-200/80 p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="bg-amber-50 text-amber-700 text-xs font-bold px-3 py-1 rounded-full">🇩🇪 Deutsch</span>
+                        <span class="text-xs text-slate-400">Niveau A2</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 group-hover:text-indigo-600 transition mb-2">
+                        Unsere Schule gemeinsam besser machen
+                    </h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                        Verantwortung übernehmen und zusammenarbeiten: Tipps für den Schulalltag von Schülern für Schüler.
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-500">Deutsch Team • 3ª</span>
+                    <button onclick="openModal('Unsere Schule gemeinsam besser machen', 'Willkommen auf unserer deutschen Seite! Wir glauben, dass Schüler mehr Verantwortung übernehmen können, um unsere Schule zu einem besseren Ort für alle zu machen.')" class="text-indigo-600 font-bold text-xs hover:underline">Weiterlesen →</button>
+                </div>
+            </article>
+
+            <!-- Card 5 -->
+            <article data-cat="ripasso" class="card group bg-white rounded-3xl border border-slate-200/80 p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="bg-emerald-50 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full">📐 Matematica</span>
+                        <span class="text-xs text-slate-400">Schema Rapido</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 group-hover:text-indigo-600 transition mb-2">
+                        Frazioni e Proporzioni senza panico
+                    </h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                        Tutti i passaggi spiegati in modo semplice per risolvere i problemi di geometria e aritmetica in verifica.
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-500">Tutor Studenti • 3ª</span>
+                    <button onclick="openModal('Frazioni e Proporzioni senza panico', 'Ricorda la regola d oro delle proporzioni (a : b = c : d): il prodotto dei medi è sempre uguale al prodotto degli estremi!')" class="text-indigo-600 font-bold text-xs hover:underline">Leggi tutto →</button>
+                </div>
+            </article>
+
+        </div>
+    </section>
